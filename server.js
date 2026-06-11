@@ -10,6 +10,7 @@ const PORT = process.env.PORT || 3000;
 const DATA_DIR = path.join(__dirname, 'data');
 const DATASETS_FILE = path.join(DATA_DIR, 'datasets.json');
 const HISTORY_FILE = path.join(DATA_DIR, 'history.json');
+const BLANK_HISTORY_FILE = path.join(DATA_DIR, 'blank-history.json');
 
 app.use(cors());
 app.use(express.json({ limit: '10mb' }));
@@ -24,6 +25,9 @@ function ensureDataFiles() {
   }
   if (!fs.existsSync(HISTORY_FILE)) {
     fs.writeFileSync(HISTORY_FILE, JSON.stringify([], null, 2));
+  }
+  if (!fs.existsSync(BLANK_HISTORY_FILE)) {
+    fs.writeFileSync(BLANK_HISTORY_FILE, JSON.stringify([], null, 2));
   }
 }
 ensureDataFiles();
@@ -167,6 +171,203 @@ function generateCurvePoints(points, modelType, params, numPoints = 100) {
   }
   return curvePoints;
 }
+
+function matchBlankSubtract(blankPoints, samplePoints, strategy, tolerance = 0.001) {
+  const matched = [];
+  const unmatchedBlank = [];
+  const unmatchedSample = [];
+
+  const blankMap = new Map();
+  blankPoints.forEach((p, i) => {
+    const key = strategy === 'exact' ? p.x.toString() : p.x.toFixed(6);
+    if (!blankMap.has(key)) {
+      blankMap.set(key, []);
+    }
+    blankMap.get(key).push({ ...p, origIndex: i });
+  });
+
+  const usedBlankIndices = new Set();
+
+  samplePoints.forEach((sample, sampleIdx) => {
+    let bestMatch = null;
+    let bestDiff = Infinity;
+
+    if (strategy === 'exact') {
+      const key = sample.x.toString();
+      if (blankMap.has(key) && blankMap.get(key).length > 0) {
+        const candidates = blankMap.get(key);
+        for (const b of candidates) {
+          if (!usedBlankIndices.has(b.origIndex)) {
+            bestMatch = b;
+            break;
+          }
+        }
+      }
+    } else if (strategy === 'nearest') {
+      for (const blank of blankPoints) {
+        const diff = Math.abs(blank.x - sample.x);
+        if (diff <= tolerance && diff < bestDiff && !usedBlankIndices.has(blank.origIndex)) {
+          bestDiff = diff;
+          bestMatch = blank;
+        }
+      }
+    } else if (strategy === 'interpolate') {
+      const sortedBlank = [...blankPoints].sort((a, b) => a.x - b.x);
+      if (sample.x < sortedBlank[0].x || sample.x > sortedBlank[sortedBlank.length - 1].x) {
+        bestMatch = null;
+      } else {
+        let lower = sortedBlank[0];
+        let upper = sortedBlank[sortedBlank.length - 1];
+        for (let i = 0; i < sortedBlank.length - 1; i++) {
+          if (sortedBlank[i].x <= sample.x && sortedBlank[i + 1].x >= sample.x) {
+            lower = sortedBlank[i];
+            upper = sortedBlank[i + 1];
+            break;
+          }
+        }
+        if (upper.x === lower.x) {
+          bestMatch = { x: sample.x, y: lower.y, origIndex: -1, interpolated: true };
+        } else {
+          const ratio = (sample.x - lower.x) / (upper.x - lower.x);
+          const interpolatedY = lower.y + ratio * (upper.y - lower.y);
+          bestMatch = { x: sample.x, y: interpolatedY, origIndex: -1, interpolated: true };
+        }
+      }
+    }
+
+    if (bestMatch) {
+      matched.push({
+        x: sample.x,
+        y: sample.y - bestMatch.y,
+        sampleY: sample.y,
+        blankY: bestMatch.y,
+        blankX: bestMatch.x,
+        sampleIndex: sampleIdx,
+        blankIndex: bestMatch.origIndex,
+        interpolated: bestMatch.interpolated || false,
+        matchDiff: Math.abs(bestMatch.x - sample.x)
+      });
+      if (bestMatch.origIndex >= 0) {
+        usedBlankIndices.add(bestMatch.origIndex);
+      }
+    } else {
+      unmatchedSample.push({ ...sample, origIndex: sampleIdx });
+    }
+  });
+
+  blankPoints.forEach((b, i) => {
+    if (!usedBlankIndices.has(i)) {
+      unmatchedBlank.push({ ...b, origIndex: i });
+    }
+  });
+
+  matched.sort((a, b) => a.x - b.x);
+
+  return {
+    matched,
+    correctedPoints: matched.map(m => ({ x: m.x, y: m.y })),
+    unmatchedBlank,
+    unmatchedSample,
+    stats: {
+      blankCount: blankPoints.length,
+      sampleCount: samplePoints.length,
+      matchedCount: matched.length,
+      unmatchedBlankCount: unmatchedBlank.length,
+      unmatchedSampleCount: unmatchedSample.length
+    }
+  };
+}
+
+app.post('/api/blank-subtract', (req, res) => {
+  const {
+    blankBatchName,
+    sampleBatchName,
+    blankPoints,
+    samplePoints,
+    matchStrategy,
+    tolerance
+  } = req.body;
+
+  if (!blankPoints || !Array.isArray(blankPoints) || blankPoints.length < 1) {
+    return res.status(400).json({ error: '空白组至少需要1个数据点' });
+  }
+  if (!samplePoints || !Array.isArray(samplePoints) || samplePoints.length < 1) {
+    return res.status(400).json({ error: '样品组至少需要1个数据点' });
+  }
+  if (!matchStrategy) {
+    return res.status(400).json({ error: '请选择匹配策略' });
+  }
+  if (!['exact', 'nearest', 'interpolate'].includes(matchStrategy)) {
+    return res.status(400).json({ error: '不支持的匹配策略' });
+  }
+
+  let result;
+  try {
+    result = matchBlankSubtract(blankPoints, samplePoints, matchStrategy, tolerance);
+  } catch (e) {
+    return res.status(400).json({ error: '空白扣除计算失败: ' + e.message });
+  }
+
+  const record = {
+    id: generateId(),
+    blankBatchName: blankBatchName || '空白组',
+    sampleBatchName: sampleBatchName || '样品组',
+    matchStrategy,
+    tolerance: tolerance || 0.001,
+    blankPoints,
+    samplePoints,
+    correctedPoints: result.correctedPoints,
+    matchedDetails: result.matched,
+    unmatchedBlank: result.unmatchedBlank,
+    unmatchedSample: result.unmatchedSample,
+    stats: result.stats,
+    createdAt: new Date().toISOString()
+  };
+
+  const history = readJsonFile(BLANK_HISTORY_FILE);
+  history.unshift(record);
+  if (history.length > 50) {
+    history.length = 50;
+  }
+  writeJsonFile(BLANK_HISTORY_FILE, history);
+
+  res.json(record);
+});
+
+app.get('/api/blank-history', (req, res) => {
+  const history = readJsonFile(BLANK_HISTORY_FILE);
+  const summaries = history.map(h => ({
+    id: h.id,
+    blankBatchName: h.blankBatchName,
+    sampleBatchName: h.sampleBatchName,
+    matchStrategy: h.matchStrategy,
+    stats: h.stats,
+    createdAt: h.createdAt
+  }));
+  res.json(summaries);
+});
+
+app.get('/api/blank-history/:id', (req, res) => {
+  const { id } = req.params;
+  const history = readJsonFile(BLANK_HISTORY_FILE);
+  const result = history.find(h => h.id === id);
+  if (!result) {
+    return res.status(404).json({ error: '记录不存在' });
+  }
+  res.json(result);
+});
+
+app.delete('/api/blank-history/:id', (req, res) => {
+  const { id } = req.params;
+  let history = readJsonFile(BLANK_HISTORY_FILE);
+  const initialLength = history.length;
+  history = history.filter(h => h.id !== id);
+  if (history.length === initialLength) {
+    return res.status(404).json({ error: '记录不存在' });
+  }
+  writeJsonFile(BLANK_HISTORY_FILE, history);
+  res.json({ success: true });
+});
 
 app.get('/api/datasets', (req, res) => {
   const datasets = readJsonFile(DATASETS_FILE);

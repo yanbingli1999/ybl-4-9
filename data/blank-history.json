@@ -1,0 +1,257 @@
+[
+  {
+    "id": "mq9qeuxqbkhv1ofou",
+    "blankBatchName": "空白对照组-示例",
+    "sampleBatchName": "待测样品组-示例",
+    "matchStrategy": "exact",
+    "tolerance": 0.001,
+    "blankPoints": [
+      {
+        "x": 1,
+        "y": 0.5
+      },
+      {
+        "x": 2,
+        "y": 0.6
+      },
+      {
+        "x": 3,
+        "y": 0.55
+      },
+      {
+        "x": 4,
+        "y": 0.65
+      },
+      {
+        "x": 5,
+        "y": 0.6
+      },
+      {
+        "x": 6,
+        "y": 0.7
+      },
+      {
+        "x": 7,
+        "y": 0.65
+      },
+      {
+        "x": 8,
+        "y": 0.75
+      },
+      {
+        "x": 9,
+        "y": 0.7
+      },
+      {
+        "x": 10,
+        "y": 0.8
+      }
+    ],
+    "samplePoints": [
+      {
+        "x": 1,
+        "y": 2.6
+      },
+      {
+        "x": 2,
+        "y": 4.4
+      },
+      {
+        "x": 3,
+        "y": 6.75
+      },
+      {
+        "x": 4,
+        "y": 8.55
+      },
+      {
+        "x": 5,
+        "y": 10.9
+      },
+      {
+        "x": 6,
+        "y": 12.5
+      },
+      {
+        "x": 7,
+        "y": 15.15
+      },
+      {
+        "x": 8,
+        "y": 17.25
+      },
+      {
+        "x": 9,
+        "y": 18.9
+      },
+      {
+        "x": 10,
+        "y": 20.9
+      }
+    ],
+    "correctedPoints": [
+      {
+        "x": 1,
+        "y": 2.1
+      },
+      {
+        "x": 2,
+        "y": 3.8000000000000003
+      },
+      {
+        "x": 3,
+        "y": 6.2
+      },
+      {
+        "x": 4,
+        "y": 7.9
+      },
+      {
+        "x": 5,
+        "y": 10.3
+      },
+      {
+        "x": 6,
+        "y": 11.8
+      },
+      {
+        "x": 7,
+        "y": 14.5
+      },
+      {
+        "x": 8,
+        "y": 16.5
+      },
+      {
+        "x": 9,
+        "y": 18.2
+      },
+      {
+        "x": 10,
+        "y": 20.099999999999998
+      }
+    ],
+    "matchedDetails": [
+      {
+        "x": 1,
+        "y": 2.1,
+        "sampleY": 2.6,
+        "blankY": 0.5,
+        "blankX": 1,
+        "sampleIndex": 0,
+        "blankIndex": 0,
+        "interpolated": false,
+        "matchDiff": 0
+      },
+      {
+        "x": 2,
+        "y": 3.8000000000000003,
+        "sampleY": 4.4,
+        "blankY": 0.6,
+        "blankX": 2,
+        "sampleIndex": 1,
+        "blankIndex": 1,
+        "interpolated": false,
+        "matchDiff": 0
+      },
+      {
+        "x": 3,
+        "y": 6.2,
+        "sampleY": 6.75,
+        "blankY": 0.55,
+        "blankX": 3,
+        "sampleIndex": 2,
+        "blankIndex": 2,
+        "interpolated": false,
+        "matchDiff": 0
+      },
+      {
+        "x": 4,
+        "y": 7.9,
+        "sampleY": 8.55,
+        "blankY": 0.65,
+        "blankX": 4,
+        "sampleIndex": 3,
+        "blankIndex": 3,
+        "interpolated": false,
+        "matchDiff": 0
+      },
+      {
+        "x": 5,
+        "y": 10.3,
+        "sampleY": 10.9,
+        "blankY": 0.6,
+        "blankX": 5,
+        "sampleIndex": 4,
+        "blankIndex": 4,
+        "interpolated": false,
+        "matchDiff": 0
+      },
+      {
+        "x": 6,
+        "y": 11.8,
+        "sampleY": 12.5,
+        "blankY": 0.7,
+        "blankX": 6,
+        "sampleIndex": 5,
+        "blankIndex": 5,
+        "interpolated": false,
+        "matchDiff": 0
+      },
+      {
+        "x": 7,
+        "y": 14.5,
+        "sampleY": 15.15,
+        "blankY": 0.65,
+        "blankX": 7,
+        "sampleIndex": 6,
+        "blankIndex": 6,
+        "interpolated": false,
+        "matchDiff": 0
+      },
+      {
+        "x": 8,
+        "y": 16.5,
+        "sampleY": 17.25,
+        "blankY": 0.75,
+        "blankX": 8,
+        "sampleIndex": 7,
+        "blankIndex": 7,
+        "interpolated": false,
+        "matchDiff": 0
+      },
+      {
+        "x": 9,
+        "y": 18.2,
+        "sampleY": 18.9,
+        "blankY": 0.7,
+        "blankX": 9,
+        "sampleIndex": 8,
+        "blankIndex": 8,
+        "interpolated": false,
+        "matchDiff": 0
+      },
+      {
+        "x": 10,
+        "y": 20.099999999999998,
+        "sampleY": 20.9,
+        "blankY": 0.8,
+        "blankX": 10,
+        "sampleIndex": 9,
+        "blankIndex": 9,
+        "interpolated": false,
+        "matchDiff": 0
+      }
+    ],
+    "unmatchedBlank": [],
+    "unmatchedSample": [],
+    "stats": {
+      "blankCount": 10,
+      "sampleCount": 10,
+      "matchedCount": 10,
+      "unmatchedBlankCount": 0,
+      "unmatchedSampleCount": 0
+    },
+    "createdAt": "2026-06-11T16:48:29.726Z"
+  }
+]

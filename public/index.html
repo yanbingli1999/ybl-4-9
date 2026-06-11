@@ -17,82 +17,195 @@
     <div class="main-layout">
       <aside class="sidebar left-panel">
         <div class="panel-section">
-          <h2>📋 数据录入</h2>
-          <div class="dataset-controls">
-            <input type="text" id="datasetName" placeholder="数据集名称" value="我的实验数据">
+          <div class="left-tabs">
+            <button class="left-tab-btn active" data-left-tab="fitting">📈 拟合数据</button>
+            <button class="left-tab-btn" data-left-tab="blank">🧪 空白扣除</button>
           </div>
-          <div class="table-toolbar">
-            <button id="addRowBtn" class="btn btn-primary">➕ 添加行</button>
-            <button id="clearDataBtn" class="btn btn-secondary">🗑 清空</button>
-            <button id="loadSampleBtn" class="btn btn-info">📚 示例数据</button>
-          </div>
-          <div class="data-table-wrapper">
-            <table id="dataTable" class="data-table">
-              <thead>
-                <tr>
-                  <th style="width:50px">#</th>
-                  <th>X</th>
-                  <th>Y</th>
-                  <th style="width:60px">操作</th>
-                </tr>
-              </thead>
-              <tbody id="dataTableBody">
-              </tbody>
-            </table>
-          </div>
-        </div>
 
-        <div class="panel-section">
-          <h2>🔬 拟合设置</h2>
-          <div class="model-selector">
-            <label class="model-option">
-              <input type="radio" name="modelType" value="linear" checked>
-              <span class="model-label">线性模型</span>
-              <span class="model-formula">y = ax + b</span>
-            </label>
-            <label class="model-option">
-              <input type="radio" name="modelType" value="exponential">
-              <span class="model-label">指数模型</span>
-              <span class="model-formula">y = a·eᵇˣ</span>
-            </label>
-            <label class="model-option">
-              <input type="radio" name="modelType" value="quadratic">
-              <span class="model-label">二次曲线</span>
-              <span class="model-formula">y = ax² + bx + c</span>
-            </label>
-          </div>
-          <button id="fitBtn" class="btn btn-success btn-large">🚀 执行拟合</button>
-        </div>
+          <div class="left-tab-content" id="left-tab-fitting">
+            <h2 style="margin-top:12px;">📋 数据录入</h2>
+            <div class="dataset-controls">
+              <input type="text" id="datasetName" placeholder="数据集名称" value="我的实验数据">
+            </div>
+            <div class="table-toolbar">
+              <button id="addRowBtn" class="btn btn-primary">➕ 添加行</button>
+              <button id="clearDataBtn" class="btn btn-secondary">🗑 清空</button>
+              <button id="loadSampleBtn" class="btn btn-info">📚 示例</button>
+            </div>
+            <div class="data-table-wrapper">
+              <table id="dataTable" class="data-table">
+                <thead>
+                  <tr>
+                    <th style="width:50px">#</th>
+                    <th>X</th>
+                    <th>Y</th>
+                    <th style="width:60px">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="dataTableBody">
+                </tbody>
+              </table>
+            </div>
 
-        <div class="panel-section">
-          <h2>📊 误差指标</h2>
-          <div id="metricsPanel" class="metrics-panel">
-            <div class="metric-item">
-              <span class="metric-label">R² 决定系数</span>
-              <span class="metric-value" id="metricR2">—</span>
+            <h2 style="margin-top:20px;">🔬 拟合设置</h2>
+            <div class="model-selector">
+              <label class="model-option">
+                <input type="radio" name="modelType" value="linear" checked>
+                <span class="model-label">线性模型</span>
+                <span class="model-formula">y = ax + b</span>
+              </label>
+              <label class="model-option">
+                <input type="radio" name="modelType" value="exponential">
+                <span class="model-label">指数模型</span>
+                <span class="model-formula">y = a·eᵇˣ</span>
+              </label>
+              <label class="model-option">
+                <input type="radio" name="modelType" value="quadratic">
+                <span class="model-label">二次曲线</span>
+                <span class="model-formula">y = ax² + bx + c</span>
+              </label>
             </div>
-            <div class="metric-item">
-              <span class="metric-label">MSE 均方误差</span>
-              <span class="metric-value" id="metricMSE">—</span>
+            <button id="fitBtn" class="btn btn-success btn-large">🚀 执行拟合</button>
+
+            <h2 style="margin-top:20px;">📊 误差指标</h2>
+            <div id="metricsPanel" class="metrics-panel">
+              <div class="metric-item">
+                <span class="metric-label">R² 决定系数</span>
+                <span class="metric-value" id="metricR2">—</span>
+              </div>
+              <div class="metric-item">
+                <span class="metric-label">MSE 均方误差</span>
+                <span class="metric-value" id="metricMSE">—</span>
+              </div>
+              <div class="metric-item">
+                <span class="metric-label">RMSE 均方根</span>
+                <span class="metric-value" id="metricRMSE">—</span>
+              </div>
+              <div class="metric-item">
+                <span class="metric-label">MAE 平均绝对误差</span>
+                <span class="metric-value" id="metricMAE">—</span>
+              </div>
+              <div class="equation-display" id="equationDisplay">
+                <span class="eq-label">拟合方程:</span>
+                <span class="eq-formula" id="eqFormula">等待拟合...</span>
+              </div>
             </div>
-            <div class="metric-item">
-              <span class="metric-label">RMSE 均方根</span>
-              <span class="metric-value" id="metricRMSE">—</span>
+          </div>
+
+          <div class="left-tab-content" id="left-tab-blank" style="display:none;">
+            <h2 style="margin-top:12px;">🧪 空白扣除</h2>
+
+            <div class="blank-batch-inputs">
+              <div class="batch-group">
+                <div class="batch-header">
+                  <span class="batch-label blank-label">空白组</span>
+                  <input type="text" id="blankBatchName" placeholder="空白批次名" value="空白对照组">
+                </div>
+                <div class="table-toolbar small-toolbar">
+                  <button id="addBlankRowBtn" class="btn btn-secondary btn-small">➕ 添加行</button>
+                  <button id="clearBlankBtn" class="btn btn-secondary btn-small">🗑 清空</button>
+                  <button id="loadBlankSampleBtn" class="btn btn-info btn-small">📚 示例</button>
+                </div>
+                <div class="data-table-wrapper small-table">
+                  <table id="blankTable" class="data-table">
+                    <thead>
+                      <tr>
+                        <th style="width:40px">#</th>
+                        <th>X</th>
+                        <th>Y</th>
+                        <th style="width:50px">操作</th>
+                      </tr>
+                    </thead>
+                    <tbody id="blankTableBody">
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="batch-group">
+                <div class="batch-header">
+                  <span class="batch-label sample-label">样品组</span>
+                  <input type="text" id="sampleBatchName" placeholder="样品批次名" value="待测样品组">
+                </div>
+                <div class="table-toolbar small-toolbar">
+                  <button id="addSampleRowBtn" class="btn btn-secondary btn-small">➕ 添加行</button>
+                  <button id="clearSampleBtn" class="btn btn-secondary btn-small">🗑 清空</button>
+                  <button id="loadSampleSampleBtn" class="btn btn-info btn-small">📚 示例</button>
+                </div>
+                <div class="data-table-wrapper small-table">
+                  <table id="sampleTable" class="data-table">
+                    <thead>
+                      <tr>
+                        <th style="width:40px">#</th>
+                        <th>X</th>
+                        <th>Y</th>
+                        <th style="width:50px">操作</th>
+                      </tr>
+                    </thead>
+                    <tbody id="sampleTableBody">
+                    </tbody>
+                  </table>
+                </div>
+              </div>
             </div>
-            <div class="metric-item">
-              <span class="metric-label">MAE 平均绝对误差</span>
-              <span class="metric-value" id="metricMAE">—</span>
+
+            <h2 style="margin-top:16px;">🎯 匹配策略</h2>
+            <div class="match-strategy-selector">
+              <label class="strategy-option">
+                <input type="radio" name="matchStrategy" value="exact" checked>
+                <span class="strategy-label">精确匹配</span>
+                <span class="strategy-desc">X 值完全相等</span>
+              </label>
+              <label class="strategy-option">
+                <input type="radio" name="matchStrategy" value="nearest">
+                <span class="strategy-label">最近邻匹配</span>
+                <span class="strategy-desc">容差范围内最近</span>
+              </label>
+              <label class="strategy-option">
+                <input type="radio" name="matchStrategy" value="interpolate">
+                <span class="strategy-label">线性插值</span>
+                <span class="strategy-desc">空白数据插值匹配</span>
+              </label>
             </div>
-            <div class="equation-display" id="equationDisplay">
-              <span class="eq-label">拟合方程:</span>
-              <span class="eq-formula" id="eqFormula">等待拟合...</span>
+
+            <div class="tolerance-input" id="toleranceInput" style="display:none;">
+              <label>容差 (X):</label>
+              <input type="number" step="any" id="toleranceValue" value="0.001" min="0">
             </div>
+
+            <button id="blankSubtractBtn" class="btn btn-warning btn-large">🔬 执行空白扣除</button>
+
+            <h2 style="margin-top:16px;">📊 扣除统计</h2>
+            <div id="blankStatsPanel" class="metrics-panel">
+              <div class="metric-item">
+                <span class="metric-label">空白组点数</span>
+                <span class="metric-value" id="statBlankCount">—</span>
+              </div>
+              <div class="metric-item">
+                <span class="metric-label">样品组点数</span>
+                <span class="metric-value" id="statSampleCount">—</span>
+              </div>
+              <div class="metric-item">
+                <span class="metric-label">成功匹配</span>
+                <span class="metric-value" id="statMatchedCount">—</span>
+              </div>
+              <div class="metric-item">
+                <span class="metric-label">未匹配空白</span>
+                <span class="metric-value" id="statUnmatchedBlank">—</span>
+              </div>
+              <div class="metric-item">
+                <span class="metric-label">未匹配样品</span>
+                <span class="metric-value" id="statUnmatchedSample">—</span>
+              </div>
+            </div>
+
+            <button id="fitCorrectedBtn" class="btn btn-primary btn-large" style="display:none; margin-top:12px;">📈 用校正数据拟合</button>
           </div>
         </div>
       </aside>
 
       <main class="center-panel">
-        <div class="charts-container">
+        <div class="charts-container" id="fittingCharts">
           <div class="chart-section">
             <div class="chart-header">
               <h2>📊 拟合曲线</h2>
@@ -121,22 +234,71 @@
           </div>
         </div>
 
+        <div class="charts-container" id="blankCharts" style="display:none;">
+          <div class="chart-section">
+            <div class="chart-header">
+              <h2>📊 校正前后对比</h2>
+              <div class="legend-info">
+                <span class="legend-item"><span class="legend-color" style="background:#64748b"></span>空白组</span>
+                <span class="legend-item"><span class="legend-color" style="background:#3b82f6"></span>样品组（校正前）</span>
+                <span class="legend-item"><span class="legend-color" style="background:#10b981"></span>校正后曲线</span>
+              </div>
+            </div>
+            <div class="chart-wrapper">
+              <canvas id="blankCompareChart"></canvas>
+            </div>
+          </div>
+
+          <div class="chart-section">
+            <div class="chart-header">
+              <h2>📈 校正后数据</h2>
+              <div class="legend-info">
+                <span class="legend-item"><span class="legend-color" style="background:#10b981"></span>校正后数据点</span>
+              </div>
+            </div>
+            <div class="chart-wrapper">
+              <canvas id="correctedChart"></canvas>
+            </div>
+          </div>
+        </div>
+
         <div class="outliers-section" id="outliersSection" style="display:none;">
           <h3>⚠️ 异常点标记 (Z-score > 2)</h3>
           <div id="outliersList" class="outliers-list"></div>
+        </div>
+
+        <div class="unmatched-section" id="unmatchedSection" style="display:none;">
+          <h3>⚠️ 无法匹配的数据点</h3>
+          <div class="unmatched-groups">
+            <div class="unmatched-group" id="unmatchedBlankGroup" style="display:none;">
+              <h4>空白组未匹配点</h4>
+              <div id="unmatchedBlankList" class="unmatched-list"></div>
+            </div>
+            <div class="unmatched-group" id="unmatchedSampleGroup" style="display:none;">
+              <h4>样品组未匹配点</h4>
+              <div id="unmatchedSampleList" class="unmatched-list"></div>
+            </div>
+          </div>
         </div>
       </main>
 
       <aside class="sidebar right-panel">
         <div class="panel-section">
           <div class="tabs">
-            <button class="tab-btn active" data-tab="history">📜 历史记录</button>
+            <button class="tab-btn active" data-tab="history">📜 拟合历史</button>
+            <button class="tab-btn" data-tab="blank-history">🧪 空白扣除</button>
             <button class="tab-btn" data-tab="datasets">💾 数据集</button>
           </div>
 
           <div class="tab-content" id="tab-history">
             <div id="historyList" class="history-list">
-              <div class="empty-state">暂无历史记录</div>
+              <div class="empty-state">暂无拟合历史</div>
+            </div>
+          </div>
+
+          <div class="tab-content" id="tab-blank-history" style="display:none;">
+            <div id="blankHistoryList" class="history-list">
+              <div class="empty-state">暂无空白扣除记录</div>
             </div>
           </div>
 
